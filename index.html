@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novalume — focus rooms that respect every timezone</title>
+<meta name="description" content="Novalume finds focus-session times that are humane for your whole cross-timezone cohort, then keeps you honest with a distraction ledger.">
+<meta property="og:title" content="Novalume — focus rooms that respect every timezone">
+<meta property="og:description" content="Plan a study or work session across timezones without asking anyone to join at 3 AM. Ranked slots, calendar invites, and a distraction ledger.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F19'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23F5A524' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23F5A524'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Novalume home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span>Novalume</span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#planner">Planner</a>
+    <a href="#rooms">Sample rooms</a>
+    <a href="#room">Live room</a>
+    <a href="#history">History</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero reveal">
+    <p class="eyebrow">Cross-timezone cohort accountability</p>
+    <h1>Focus together,<br>without the 3&nbsp;AM invite.</h1>
+    <p class="hero-sub">Your study group spans Mumbai, London and New York. Novalume scans the next
+      24 hours, ranks start times by how humane they are for <em>everyone</em> in the cohort,
+      and then keeps the session honest with a distraction ledger.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="tryDemoBtn" type="button">Try the demo</button>
+      <button class="btn btn-ghost" id="startNowHeroBtn" type="button">Start a focus room now</button>
+    </div>
+    <div class="world-clock" aria-label="Current local time in cohort cities">
+      <p class="world-clock-title">Right now around your cohort</p>
+      <div class="world-clock-grid" id="worldClock"></div>
+    </div>
+  </section>
+
+  <!-- Planner -->
+  <section class="section reveal" id="planner">
+    <div class="section-head">
+      <h2>Plan a session</h2>
+      <p>Pick your cohort. We rank every hourly start in the next 24 hours.</p>
+    </div>
+
+    <div class="planner-grid">
+      <form class="card planner-form" id="plannerForm">
+        <div class="field">
+          <label for="goalInput">What will you focus on?</label>
+          <input id="goalInput" type="text" maxlength="90"
+                 placeholder="e.g. Finish problem set 3" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="homeZoneSelect">Your timezone</label>
+          <select id="homeZoneSelect"></select>
+          <p class="field-hint" id="detectedZoneHint"></p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Session length</legend>
+          <div class="segmented" role="radiogroup" aria-label="Session length">
+            <button type="button" class="seg" data-minutes="25" role="radio" aria-checked="false">25 min</button>
+            <button type="button" class="seg is-active" data-minutes="50" role="radio" aria-checked="true">50 min</button>
+            <button type="button" class="seg" data-minutes="90" role="radio" aria-checked="false">90 min</button>
+          </div>
+        </fieldset>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="windowStart">I prefer to start after</label>
+            <select id="windowStart"></select>
+          </div>
+          <div class="field">
+            <label for="windowEnd">and before</label>
+            <select id="windowEnd"></select>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Who is joining? <span class="legend-note">cohort cities</span></legend>
+          <div class="chip-grid" id="cohortChips"></div>
+        </fieldset>
+
+        <button class="btn btn-primary btn-block" type="submit">Find humane times</button>
+      </form>
+
+      <div class="results" aria-live="polite">
+        <div class="results-head">
+          <h3 id="resultsTitle">Best times in the next 24 hours</h3>
+          <p class="results-note" id="resultsNote">Humane-hours score: how many of the cohort
+            start in waking hours. Formula in the README.</p>
+        </div>
+        <div id="slotList" class="slot-list"></div>
+        <div id="slotEmpty" class="empty-state" hidden>
+          <p><strong>No cohort yet.</strong></p>
+          <p>Select at least one cohort city, then find humane times — or tap
+             “Try the demo” and we will fill in a Mumbai–London–New York group.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sample rooms -->
+  <section class="section reveal" id="rooms">
+    <div class="section-head">
+      <h2>Sample rooms</h2>
+      <p>Illustrative rooms with real upcoming times computed for each city mix.
+         These are samples to show the format — not live users.</p>
+    </div>
+    <div class="room-grid" id="sampleRooms"></div>
+  </section>
+
+  <!-- Live room -->
+  <section class="section reveal" id="room">
+    <div class="section-head">
+      <h2>Live focus room</h2>
+      <p>Join your best slot, or start right now. Log every distraction — the ledger is the point.</p>
+    </div>
+
+    <div class="card room-card">
+      <div class="room-idle" id="roomIdle">
+        <p class="room-idle-title" id="roomIdleTitle">No session running</p>
+        <p class="room-idle-sub" id="roomIdleSub">Pick a slot above and join it, or start a demo session immediately.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="joinBestBtn" type="button">Join best slot</button>
+          <button class="btn btn-ghost" id="startNowBtn" type="button">Start now (demo)</button>
+        </div>
+      </div>
+
+      <div class="room-live" id="roomLive" hidden>
+        <div class="timer-wrap">
+          <svg class="timer-ring" viewBox="0 0 200 200" role="img" aria-label="Session progress">
+            <circle class="ring-track" cx="100" cy="100" r="88"></circle>
+            <circle class="ring-progress" id="ringProgress" cx="100" cy="100" r="88"></circle>
+          </svg>
+          <div class="timer-center">
+            <p class="timer-time mono" id="timerTime">50:00</p>
+            <p class="timer-label" id="timerLabel">remaining</p>
+          </div>
+        </div>
+
+        <div class="room-main">
+          <p class="room-goal" id="roomGoal">Focus session</p>
+          <p class="room-meta" id="roomMeta"></p>
+
+          <div class="score-row">
+            <div class="score-box">
+              <span class="score-value mono" id="liveScore">100</span>
+              <span class="score-label">focus score (live)</span>
+            </div>
+            <div class="score-box">
+              <span class="score-value mono" id="distractionTotal">0</span>
+              <span class="score-label">distractions logged</span>
+            </div>
+            <div class="score-box">
+              <span class="score-value mono" id="elapsedLabel">0:00</span>
+              <span class="score-label">elapsed</span>
+            </div>
+          </div>
+
+          <p class="ledger-title">Distracted? Log it in one tap.</p>
+          <div class="distraction-grid" id="distractionGrid"></div>
+
+          <div class="chart" id="distractionChart" aria-label="Distractions by type"></div>
+
+          <div class="room-actions">
+            <button class="btn btn-ghost" id="pauseBtn" type="button">Pause</button>
+            <button class="btn btn-primary" id="endBtn" type="button">End session</button>
+          </div>
+        </div>
+
+        <div class="ledger">
+          <h3>Distraction ledger</h3>
+          <ul class="ledger-list" id="ledgerList"></ul>
+          <p class="empty-state small" id="ledgerEmpty">Nothing logged yet. Clean run so far.</p>
+        </div>
+      </div>
+
+      <div class="summary" id="summaryCard" hidden>
+        <h3>Session summary</h3>
+        <div class="score-row">
+          <div class="score-box">
+            <span class="score-value mono" id="summaryScore">—</span>
+            <span class="score-label">final focus score</span>
+          </div>
+          <div class="score-box">
+            <span class="score-value mono" id="summaryMinutes">—</span>
+            <span class="score-label">minutes focused</span>
+          </div>
+          <div class="score-box">
+            <span class="score-value mono" id="summaryDistractions">—</span>
+            <span class="score-label">distractions</span>
+          </div>
+        </div>
+        <p class="summary-line" id="summaryLine"></p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="copyShareBtn" type="button">Copy share text</button>
+          <button class="btn btn-ghost" id="againBtn" type="button">Start another</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- History -->
+  <section class="section reveal" id="history">
+    <div class="section-head">
+      <h2>Your history</h2>
+      <p>Saved on this device only (localStorage). Nothing leaves your browser.</p>
+    </div>
+    <div class="card history-card">
+      <div class="score-row">
+        <div class="score-box">
+          <span class="score-value mono" id="streakValue">0</span>
+          <span class="score-label">day streak</span>
+        </div>
+        <div class="score-box">
+          <span class="score-value mono" id="historyCount">0</span>
+          <span class="score-label">sessions saved</span>
+        </div>
+        <div class="score-box">
+          <span class="score-value mono" id="historyMinutes">0</span>
+          <span class="score-label">total minutes</span>
+        </div>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+      <p class="empty-state small" id="historyEmpty">No sessions yet. Finish one above and it will show up here.</p>
+    </div>
+  </section>
+
+  <section class="section reveal how">
+    <div class="section-head">
+      <h2>How the scoring works</h2>
+    </div>
+    <div class="how-grid">
+      <article class="card how-card">
+        <h3>Humane-hours score</h3>
+        <p>Each cohort city earns points from its local start hour: 1.0 for 08:00–20:59,
+           0.7 for shoulder hours (07:00–07:59, 21:00–22:59), 0.3 for 06:00–06:59 or
+           23:00–23:59, and 0 overnight. The score is the mean across the cohort, ×100.</p>
+      </article>
+      <article class="card how-card">
+        <h3>Ranking</h3>
+        <p>Ranking score = 85% humane-hours score + 15 points if the start falls inside
+           your preferred local window. Ties go to the earlier slot.</p>
+      </article>
+      <article class="card how-card">
+        <h3>Focus score</h3>
+        <p>Starts from your distraction ledger (phone/social −8, chat −5, noise/other −4,
+           hunger −3), weighted 70%, plus 30% for completing the planned session length.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p><strong>Novalume</strong> — built by Aaryan Singh during hack-mas, 30 Dec 2026.
+     Sample rooms are labelled samples; there is no backend or live multiplayer yet.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="./core.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
