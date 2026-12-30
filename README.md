@@ -1,7 +1,7 @@
 # Novalume — focus rooms that respect every timezone
 
-Live demo:
-Repository:
+Live demo: https://aryan787913.github.io/novalume/
+Repository: https://github.com/Aryan787913/novalume
 
 Your study group spans Mumbai, London and New York. Somebody always gets the 3 AM invite.
 Novalume scans the next 24 hours, ranks hourly start times by how humane they are for the
